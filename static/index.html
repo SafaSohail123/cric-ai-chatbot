@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cric AI — Cricket RAG Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8.5 4.3c3.5 2.4 5.5 5.4 7 7.7s3.1 5 4.2 7.2" opacity="0.4"></path>
+            <path d="M7.2 5.4c3.3 2.5 5.6 5.4 7.4 8.2 1.2 1.8 2.2 3.5 3.1 5.1" stroke-dasharray="1.8 2"></path>
+            <path d="M16.8 18.6c-3.3-2.5-5.6-5.4-7.4-8.2-1.2-1.8-2.2-3.5-3.1-5.1" stroke-dasharray="1.8 2"></path>
+          </svg>
+        </div>
+        <div>
+          <div id="brandName" class="brand-title">Cric AI</div>
+          <div class="brand-subtitle">Cricket RAG Chatbot</div>
+        </div>
+      </div>
+
+      <!-- Status Cards -->
+      <section class="status-grid">
+        <div class="status-card">
+          <div class="status-label">ChromaDB</div>
+          <div class="status-value">
+            <span id="statPages">0</span> pages · <span id="statChunks">0</span> chunks
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-label">Groq API</div>
+          <div id="groqStatusBadge" class="status-pill status-warn">Checking…</div>
+        </div>
+      </section>
+
+      <!-- Groq API Setup -->
+      <section class="sidebar-section groq-setup-section">
+        <div class="section-header">
+          <h2 class="section-title">Groq API Setup</h2>
+          <a
+            class="groq-key-link"
+            href="https://console.groq.com/keys"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Get Free Key ↗</a>
+        </div>
+        <form id="groqConfigForm" class="scrape-form">
+          <div id="groqMaskedRow" class="masked-key-row" hidden>
+            <span id="groqMaskedKey" class="masked-key-text"></span>
+            <button id="groqDisconnectBtn" type="button" class="btn-link-danger">Disconnect</button>
+          </div>
+          <label class="field">
+            <span>API Key (gsk_...)</span>
+            <input
+              id="groqApiKey"
+              type="password"
+              placeholder="Paste gsk_... key here"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <select id="groqModelSelect" class="field-select">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+              <option value="meta-llama/llama-4-scout-17b-16e-instruct">meta-llama/llama-4-scout-17b-16e-instruct</option>
+            </select>
+          </label>
+          <button id="groqConnectBtn" type="submit" class="btn btn-primary">
+            <span class="btn-label">Test &amp; Connect Groq</span>
+            <span class="spinner" hidden></span>
+          </button>
+        </form>
+        <div id="groqToast" class="toast" hidden></div>
+      </section>
+
+      <!-- Browser Scraper Form -->
+      <section class="sidebar-section">
+        <h2 class="section-title">Browser Scraper</h2>
+        <div class="preset-chips" aria-label="Quick cricket presets">
+          <button class="preset-chip" type="button" data-url="https://en.wikipedia.org/wiki/Wasim_Akram" data-prefix="">Wasim Akram</button>
+          <button class="preset-chip" type="button" data-url="https://en.wikipedia.org/wiki/MS_Dhoni" data-prefix="">MS Dhoni</button>
+          <button class="preset-chip" type="button" data-url="https://en.wikipedia.org/wiki/Sachin_Tendulkar" data-prefix="">Sachin Tendulkar</button>
+          <button class="preset-chip" type="button" data-url="https://en.wikipedia.org/wiki/Test_cricket" data-prefix="">Test Cricket</button>
+        </div>
+        <form id="scrapeForm" class="scrape-form">
+          <label class="field">
+            <span>Cricket Website URL</span>
+            <input
+              id="scrapeUrl"
+              type="url"
+              placeholder="https://en.wikipedia.org/wiki/Test_cricket"
+              required
+            />
+          </label>
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>Path Prefix (optional)</span>
+              <input id="scrapePrefix" type="text" placeholder="/wiki/" />
+            </label>
+            <label class="field field-sm">
+              <span>Max Pages</span>
+              <input id="scrapeMaxPages" type="number" min="1" max="25" value="1" />
+            </label>
+          </div>
+          <label class="checkbox-field">
+            <input id="scrapeReplace" type="checkbox" />
+            <span>Replace existing database</span>
+          </label>
+          <button id="scrapeBtn" type="submit" class="btn btn-primary">
+            <span class="btn-label">Scrape &amp; Index</span>
+            <span class="spinner" hidden></span>
+          </button>
+        </form>
+        <div id="scrapeToast" class="toast" hidden></div>
+      </section>
+
+      <!-- Indexed Cricket Pages -->
+      <section class="sidebar-section sources-section">
+        <div class="section-header">
+          <h2 class="section-title">Indexed Cricket Pages</h2>
+          <button id="clearDbBtn" type="button" class="btn-link-danger">Clear DB</button>
+        </div>
+        <div id="sourcesList" class="sources-list">
+          <div class="empty-sources">No cricket pages indexed yet.</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title">Cric AI — Cricket RAG Assistant</h1>
+            <p class="topbar-subtitle">Grounded cricket answers from scraped web pages &amp; ChromaDB</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="modelPill" class="model-pill">llama-3.3-70b-versatile</span>
+          <button id="newChatBtn" class="btn btn-ghost" type="button">New Chat</button>
+        </div>
+      </header>
+
+      <section id="chatStream" class="chat-stream">
+        <div id="welcomeState" class="welcome-state">
+          <div class="welcome-badge">Playwright Scraper + ChromaDB + Groq RAG</div>
+          <h2 class="welcome-title">Ask Cric AI anything about cricket</h2>
+          <p class="welcome-desc">
+            Ask in <strong>English</strong>, <strong>Urdu</strong>, or <strong>Roman Urdu</strong>. Answers are retrieved from your scraped cricket knowledge base with clickable source citations.
+          </p>
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-query="Which country has won the most Cricket World Cups and in which years?">
+              <span class="starter-title">ODI World Cup Winners</span>
+              <span class="starter-text">Which country has won the most Cricket World Cups?</span>
+            </button>
+            <button class="starter-card" type="button" data-query="Explain the Laws of Cricket and how LBW dismissal works.">
+              <span class="starter-title">Laws of Cricket &amp; LBW</span>
+              <span class="starter-text">Explain how LBW dismissal works in cricket.</span>
+            </button>
+            <button class="starter-card" type="button" data-query="PSL ka sab se successful team kon hai aur champions kaun rahe hain?">
+              <span class="starter-title">PSL Champions (Roman Urdu)</span>
+              <span class="starter-text">PSL ka sab se successful team kon hai?</span>
+            </button>
+            <button class="starter-card" type="button" data-query="Summarize Virat Kohli and Babar Azam's career highlights.">
+              <span class="starter-title">Virat Kohli &amp; Babar Azam</span>
+              <span class="starter-text">Compare career highlights of Kohli and Babar.</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Ask Cric AI about World Cups, PSL/IPL, laws, or players… (Enter to send)"
+            required
+          ></textarea>
+          <button id="sendBtn" type="submit" class="send-btn" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          Grounded strictly in scraped cricket pages stored in ChromaDB. Add more players or leagues from the Browser Scraper sidebar.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
